@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Insight Engine 2.0</title>
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">IE</div>
+        <div class="title">Insight Engine 2.0</div>
+      </div>
+      <div class="env-badges">
+        <span class="badge dev">Dev</span>
+        <span class="badge stage">Stage</span>
+        <span class="badge prod">Prod</span>
+      </div>
+    </header>
+
+    <div class="container">
+      <aside class="sidebar">
+        <nav>
+          <button class="nav-btn active" data-view="onboarding">Onboarding</button>
+          <button class="nav-btn" data-view="deployments">Deployments</button>
+          <button class="nav-btn" data-view="settings">Settings</button>
+        </nav>
+        <div class="help">
+          <h4>Platform Defaults</h4>
+          <ul>
+            <li>Cache: Redis</li>
+            <li>DataStore: Databricks</li>
+            <li>Gateway: Apigee</li>
+          </ul>
+        </div>
+      </aside>
+
+      <main class="content">
+        <!-- Onboarding View -->
+        <section id="view-onboarding" class="view active">
+          <h1>New Model Deployment</h1>
+          <div class="grid two">
+            <div class="card">
+              <h2>Source</h2>
+              <div class="field">
+                <label>GitLab Repository (optional)</label>
+                <input id="gitlab-url" type="url" placeholder="https://gitlab.com/org/project.git" />
+              </div>
+              <div class="or">or</div>
+              <div class="field">
+                <label>ECR Image (optional)</label>
+                <input id="ecr-image" type="text" placeholder="123456789012.dkr.ecr.us-east-1.amazonaws.com/model:latest" />
+              </div>
+              <div class="field">
+                <label>Target Inference Engine</label>
+                <select id="engine">
+                  <option value="sagemaker" selected>AWS SageMaker</option>
+                  <option value="databricks">Databricks</option>
+                  <option value="vertex">Google Vertex AI</option>
+                  <option value="eks">Kubernetes (EKS)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>Compute & Scaling</h2>
+              <div class="grid two">
+                <div class="field">
+                  <label>Machine Size</label>
+                  <select id="machine-size">
+                    <option value="small">Small (2 vCPU, 8 GB)</option>
+                    <option value="medium" selected>Medium (4 vCPU, 16 GB)</option>
+                    <option value="large">Large (8 vCPU, 32 GB)</option>
+                    <option value="gpu">GPU (1x T4)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Instance Count</label>
+                  <input id="instance-count" type="number" min="1" value="2" />
+                </div>
+                <div class="field">
+                  <label>Autoscaling Trigger</label>
+                  <select id="trigger">
+                    <option value="cpu" selected>CPU Utilization (%)</option>
+                    <option value="queue">Requests in Queue (count)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Scale Up Threshold <span id="scale-unit-up">(%)</span></label>
+                  <input id="scale-up" type="number" min="1" max="100" value="70" />
+                </div>
+                <div class="field">
+                  <label>Scale Down Threshold <span id="scale-unit-down">(%)</span></label>
+                  <input id="scale-down" type="number" min="1" max="100" value="30" />
+                </div>
+                <div class="field time-range">
+                  <label>Peak Operational Time (CET)</label>
+                  <div class="time-row">
+                    <input id="peak-from" type="time" value="09:00" />
+                    <span class="to">to</span>
+                    <input id="peak-to" type="time" value="18:00" />
+                    <span class="tz">CET</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Months</label>
+                  <div class="quarters" id="quarters">
+                    <button type="button" class="quarter" data-quarter="Q1">Q1</button>
+                    <button type="button" class="quarter" data-quarter="Q2">Q2</button>
+                    <button type="button" class="quarter" data-quarter="Q3">Q3</button>
+                    <button type="button" class="quarter" data-quarter="Q4">Q4</button>
+                  </div>
+                  <div id="months-grid" class="months-grid">
+                    <button type="button" class="month" data-month="Jan">Jan</button>
+                    <button type="button" class="month" data-month="Feb">Feb</button>
+                    <button type="button" class="month" data-month="Mar">Mar</button>
+                    <button type="button" class="month" data-month="Apr">Apr</button>
+                    <button type="button" class="month" data-month="May">May</button>
+                    <button type="button" class="month" data-month="Jun">Jun</button>
+                    <button type="button" class="month" data-month="Jul">Jul</button>
+                    <button type="button" class="month" data-month="Aug">Aug</button>
+                    <button type="button" class="month" data-month="Sep">Sep</button>
+                    <button type="button" class="month" data-month="Oct">Oct</button>
+                    <button type="button" class="month" data-month="Nov">Nov</button>
+                    <button type="button" class="month" data-month="Dec">Dec</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid two">
+            <div class="card">
+              <h2>PaaS Options</h2>
+              <div class="toggles">
+                <label class="switch">
+                  <input id="opt-cache" type="checkbox" checked />
+                  <span>Redis Cache</span>
+                </label>
+                <label class="switch">
+                  <input id="opt-queue" type="checkbox" />
+                  <span>Queuing Service</span>
+                </label>
+                <label class="switch">
+                  <input id="opt-multizone" type="checkbox" />
+                  <span>Multi-zone</span>
+                </label>
+                <label class="switch">
+                  <input id="opt-multiregion" type="checkbox" />
+                  <span>Multi-region</span>
+                </label>
+              </div>
+              <div class="note">DataStore: Databricks • Gateway: Apigee</div>
+            </div>
+            <div class="card">
+              <h2>Environment</h2>
+              <div class="env-select">
+                <label><input type="radio" name="env" value="dev" checked /> Dev</label>
+                <label><input type="radio" name="env" value="stage" /> Stage</label>
+                <label><input type="radio" name="env" value="prod" /> Prod</label>
+              </div>
+              <div class="actions">
+                <button id="btn-deploy" class="primary">Deploy</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Deployment Progress</h2>
+            <div id="deploy-progress" class="progress">
+              <div class="steps" id="deploy-steps"></div>
+              <div class="log" id="deploy-log"></div>
+            </div>
+          </div>
+
+          <div class="grid two" id="post-deploy" style="display:none">
+            <div class="card">
+              <h2>Dev Access</h2>
+              <div class="field">
+                <label>Endpoint</label>
+                <input id="dev-endpoint" type="text" readonly />
+              </div>
+              <div class="field">
+                <label>API Key</label>
+                <input id="dev-apikey" type="text" readonly />
+              </div>
+              <div class="actions">
+                <button id="copy-endpoint">Copy Endpoint</button>
+                <button id="copy-apikey">Copy API Key</button>
+              </div>
+            </div>
+            <div class="card">
+              <h2>Automated Testing</h2>
+              <div class="field">
+                <label>Test Script Folder (JMX)</label>
+                <input id="test-folder" type="file" webkitdirectory directory />
+              </div>
+              <div class="field">
+                <label>Or select a JMX file</label>
+                <input id="test-file" type="file" accept=".jmx,.xml" />
+              </div>
+              <div class="actions">
+                <button id="btn-run-test">Run Test</button>
+                <button id="btn-download-results" disabled>Download Results</button>
+              </div>
+              <div id="test-results" class="test-results"></div>
+            </div>
+          </div>
+
+          <div class="card" id="promote" style="display:none">
+            <h2>Promote Deployment</h2>
+            <div class="actions">
+              <button id="btn-promote-stage">Promote to Stage</button>
+              <button id="btn-promote-prod">Promote to Prod</button>
+            </div>
+            <div id="promote-progress" class="progress small"></div>
+            <div id="stage-prod-endpoints" class="grid two" style="display:none">
+              <div class="field">
+                <label>Stage Endpoint</label>
+                <input id="stage-endpoint" type="text" readonly />
+              </div>
+              <div class="field">
+                <label>Prod Endpoint</label>
+                <input id="prod-endpoint" type="text" readonly />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Deployments View -->
+        <section id="view-deployments" class="view">
+          <h1>Deployments</h1>
+          <div id="deployments-list" class="list"></div>
+        </section>
+
+        <!-- Settings View -->
+        <section id="view-settings" class="view">
+          <h1>Settings</h1>
+          <div class="card">
+            <h2>CircleCI Integration</h2>
+            <p>CircleCI pipeline integration is mocked for demo. Replace the mocked events with real API calls when ready.</p>
+          </div>
+          <div class="card">
+            <h2>Providers</h2>
+            <ul>
+              <li>SageMaker • Lambda • API Gateway/Apigee</li>
+              <li>Databricks • Redis • EKS</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h2>User Guide & FAQ</h2>
+            <h3>Quick Start</h3>
+            <ul>
+              <li>Choose a GitLab repo OR ECR image for your model.</li>
+              <li>Select target engine, compute size, and autoscaling trigger.</li>
+              <li>Set peak hours (CET) and select months or quarters.</li>
+              <li>Pick environment (Dev/Stage/Prod) and click Deploy.</li>
+              <li>After deploy, copy Dev endpoint and API key to test.</li>
+              <li>Attach a JMX test file/folder and run tests. Download results JSON.</li>
+              <li>Promote to Stage/Prod when satisfied.</li>
+            </ul>
+            <h3>FAQ</h3>
+            <ul>
+              <li>GitLab vs ECR? Use GitLab for source builds; ECR for prebuilt images.</li>
+              <li>CPU vs Queue trigger? CPU raises capacity on high utilization; Queue raises capacity when requests accumulate.</li>
+              <li>Peak time zone? Peak window is CET; outside peak you can rely on scale-down.</li>
+              <li>Months & Quarters? Toggle months or use Q1–Q4 to bulk select.</li>
+              <li>Providers? Cache is Redis, DataStore is Databricks, Gateway is Apigee by default.</li>
+              <li>Are deployments real? This demo uses mock data. Replace mocks in <code>assets/mockData.js</code>.</li>
+            </ul>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class="footer">© 2025 Insight Engine 2.0 • Mocked for presentation</footer>
+
+    <script src="assets/mockData.js"></script>
+    <script src="assets/app.js"></script>
+  </body>
+  </html>
